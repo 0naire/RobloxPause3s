@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -25,7 +25,7 @@ namespace RobloxPause
             bool first;
             using (var mutex = new Mutex(true, @"Local\0NAIRE.RobloxPause3s.UI", out first))
             {
-                if (!first) { MessageBox.Show("이미 실행 중입니다. 작업 표시줄에서 Roblox 3초 연결 제어를 열어 주세요."); return 0; }
+                if (!first) { MessageBox.Show("이미 실행 중입니다. 작업 표시줄에서 Roblox 3초 정지를 열어 주세요."); return 0; }
                 try { Application.Run(new MainForm()); return 0; }
                 catch (Exception ex) { MessageBox.Show(ex.Message, "실행 오류", MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
             }
@@ -112,27 +112,32 @@ namespace RobloxPause
         private string lastIssue;
         public MainForm()
         {
-            Text = "Roblox 3초 연결 제어 · 0NAIRE"; ClientSize = new Size(486, 450);
-            Font = new Font("맑은 고딕", 10); BackColor = Color.FromArgb(20, 24, 33); ForeColor = Color.FromArgb(235, 240, 250);
+            Text = "Roblox 3초 정지";
+            Font = new Font("맑은 고딕", 10); BackColor = Color.FromArgb(249,249,248);
+            ForeColor = Color.FromArgb(29,31,34);
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AddText("ROBLOX  /  3 SECOND PAUSE", 27, 23, 435, 27, 11, Color.FromArgb(109, 169, 255), FontStyle.Bold);
-            AddText("로블록스 연결을 잠깐 멈추기", 25, 58, 445, 39, 19, ForeColor, FontStyle.Bold);
-            AddText("한 번 누르면 3초 후 차단을 자동으로 해제합니다.", 27, 105, 435, 27, 10, Color.FromArgb(169, 180, 201), FontStyle.Regular);
-            state.SetBounds(27, 149, 295, 30); state.Font = new Font(Font.FontFamily, 13, FontStyle.Bold); Controls.Add(state);
-            target.SetBounds(27, 182, 295, 42); target.ForeColor = Color.FromArgb(169, 180, 201); target.Font = new Font(Font.FontFamily, 9); Controls.Add(target);
-            countdown.SetBounds(338, 144, 118, 70); countdown.Text = "3.0"; countdown.TextAlign = ContentAlignment.MiddleRight;
-            countdown.Font = new Font("Segoe UI", 32, FontStyle.Bold); countdown.ForeColor = Color.FromArgb(109, 169, 255); Controls.Add(countdown);
-            AddText("단축키", 27, 234, 75, 28, 10, ForeColor, FontStyle.Regular);
-            key.SetBounds(102, 230, 102, 30); key.DropDownStyle = ComboBoxStyle.DropDownList;
+            AutoScaleDimensions = new SizeF(96,96); AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(408,270);
+            var muted=Color.FromArgb(91,95,102);
+            state.SetBounds(18,20,245,30); state.Font = new Font(Font.FontFamily,14,FontStyle.Bold); Controls.Add(state);
+            target.SetBounds(20,55,262,24); target.ForeColor=muted; target.Font=new Font(Font.FontFamily,9); Controls.Add(target);
+            countdown.SetBounds(276,14,112,62); countdown.Text="3.0"; countdown.TextAlign=ContentAlignment.MiddleRight;
+            countdown.Font=new Font("Consolas",30,FontStyle.Bold);Controls.Add(countdown);
+            var divider=new Panel{BackColor=Color.FromArgb(219,220,222)};divider.SetBounds(20,90,368,1);Controls.Add(divider);
+            AddText("정지 단축키",19,108,86,24,9.5f,ForeColor,FontStyle.Regular);
+            key.SetBounds(111,105,72,28);key.DropDownStyle=ComboBoxStyle.DropDownList;
             key.Items.AddRange(new object[] { "F6", "F7", "F8", "F9", "F10", "F11", "F12" });
-            key.SelectedItem = LoadKey(); key.SelectedIndexChanged += delegate { BindKeys(); SaveKey(); }; Controls.Add(key);
-            hotkeyState.SetBounds(217, 234, 240, 29); hotkeyState.Font = new Font(Font.FontFamily, 9); Controls.Add(hotkeyState);
-            cut.Text = "3초간 연결 끊기"; cut.SetBounds(27, 279, 268, 51); StyleButton(cut, Color.FromArgb(51, 112, 224)); cut.Click += delegate { StartCycle(); }; Controls.Add(cut);
-            restore.Text = "즉시 복구"; restore.SetBounds(309, 279, 148, 51); StyleButton(restore, Color.FromArgb(51, 59, 75)); restore.Enabled = false;
-            restore.Click += delegate { CancelCycle(); }; Controls.Add(restore);
-            AddText("즉시 복구 단축키: Ctrl + Alt + R", 27, 348, 430, 26, 10, Color.FromArgb(169, 180, 201), FontStyle.Regular);
-            AddText("3초 뒤 네트워크 차단은 해제됩니다. 서버가 접속을\n종료한 경우에는 직접 재접속해야 할 수 있습니다.", 27, 382, 435, 51, 9, Color.FromArgb(143, 153, 173), FontStyle.Regular);
+            key.SelectedItem=LoadKey();key.SelectedIndexChanged+=delegate { BindKeys(); SaveKey(); };Controls.Add(key);
+            hotkeyState.SetBounds(185,105,203,27);hotkeyState.TextAlign=ContentAlignment.MiddleRight;
+            hotkeyState.Font=new Font(Font.FontFamily,9);Controls.Add(hotkeyState);
+            cut.Text="3초 정지";cut.SetBounds(20,150,181,46);StyleButton(cut,Color.FromArgb(33,36,40));
+            cut.Click+=delegate {StartCycle();};Controls.Add(cut);
+            restore.Text="지금 복구";restore.SetBounds(209,150,179,46);StyleButton(restore,Color.FromArgb(231,232,234));
+            restore.ForeColor=ForeColor;restore.Enabled=false;restore.Click+=delegate {CancelCycle();};Controls.Add(restore);
+            cut.EnabledChanged+=delegate {cut.BackColor=cut.Enabled?Color.FromArgb(33,36,40):Color.FromArgb(227,228,230);};
+            restore.EnabledChanged+=delegate {restore.BackColor=restore.Enabled?Color.FromArgb(255,224,206):Color.FromArgb(231,232,234);};
+            AddText("즉시 복구   Ctrl + Alt + R",19,210,370,21,9,ForeColor,FontStyle.Regular);
+            AddText("서버에서 연결을 끊으면 다시 접속해야 합니다.",19,234,370,22,9,muted,FontStyle.Regular);
             uiTimer.Interval = 50; uiTimer.Tick += delegate { Tick(); }; uiTimer.Start();
             Shown += delegate { BindKeys(); RefreshTarget(); };
             FormClosing += delegate { closing = true; uiTimer.Stop(); CancelCycle(); StopWorker(); UnregisterHotKey(Handle, CutHotkey); UnregisterHotKey(Handle, RestoreHotkey); };
@@ -152,8 +157,8 @@ namespace RobloxPause
             Keys value = (Keys)Enum.Parse(typeof(Keys), (string)key.SelectedItem);
             hotkeyRegistered = RegisterHotKey(Handle, CutHotkey, 0x4000, (uint)value);
             bool recovery = RegisterHotKey(Handle, RestoreHotkey, 0x4000 | 1 | 2, (uint)Keys.R);
-            hotkeyState.Text = hotkeyRegistered ? "게임 중에도 사용 가능" : "다른 키를 골라 주세요";
-            hotkeyState.ForeColor = hotkeyRegistered ? Color.FromArgb(132, 204, 171) : Color.FromArgb(255, 172, 114);
+            hotkeyState.Text = hotkeyRegistered ? "등록됨" : "단축키 사용 중";
+            hotkeyState.ForeColor = hotkeyRegistered ? Color.FromArgb(31,108,76) : Color.FromArgb(166,63,20);
             if (!recovery) hotkeyState.Text += " · 복구는 버튼 사용";
         }
         protected override void WndProc(ref Message m)
@@ -163,9 +168,10 @@ namespace RobloxPause
             if (busy || closing) return;
             string[] paths = Program.FindRoblox();
             cut.Enabled = paths.Length > 0 && Program.Admin;
-            state.Text = lastIssue ?? (paths.Length > 0 ? "연결 중 · 사용 준비 완료" : "로블록스를 먼저 실행해 주세요");
-            state.ForeColor = lastIssue == null ? ForeColor : Color.FromArgb(255, 172, 114);
-            target.Text = paths.Length > 0 ? "RobloxPlayerBeta.exe 자동 감지\n업데이트된 실행 경로도 자동으로 확인합니다." : "게임이 열리면 자동으로 감지합니다.";
+            cut.BackColor=cut.Enabled?Color.FromArgb(33,36,40):Color.FromArgb(227,228,230);
+            state.Text = lastIssue ?? (paths.Length > 0 ? "사용 준비 완료" : "Roblox 대기 중");
+            state.ForeColor = lastIssue == null ? ForeColor : Color.FromArgb(166,63,20);
+            target.Text = paths.Length > 0 ? "RobloxPlayerBeta.exe" : "게임을 실행하면 단축키를 쓸 수 있습니다.";
         }
         private void Tick()
         {
@@ -178,7 +184,7 @@ namespace RobloxPause
             string[] paths = Program.FindRoblox();
             if (paths.Length == 0) { RefreshTarget(); return; }
             busy = true; cancelRequested = false; lastIssue = null; cut.Enabled = false; key.Enabled = false; restore.Enabled = true;
-            state.Text = "연결 제어 준비 중…";
+            state.Text = "준비 중…";
             try { await Task.Run(delegate { RunWorker(paths); }); }
             catch (Exception ex) { lastIssue = "실행하지 못했습니다"; Program.WriteLog(ex.ToString()); if (!closing) MessageBox.Show(this, ex.Message, "연결 제어", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             finally
@@ -204,7 +210,7 @@ namespace RobloxPause
                     int result = WaitHandle.WaitAny(new WaitHandle[] { ready, done }, 8000);
                     if (result == WaitHandle.WaitTimeout) { cancel.Set(); throw new InvalidOperationException("준비 시간이 초과되어 차단을 취소했습니다."); }
                     if (result == 0 && !closing)
-                        BeginInvoke((System.Action)delegate { if (!closing) { clock.Restart(); state.Text = "연결 일시 중단 · 3초"; state.ForeColor = Color.FromArgb(255, 172, 114); } });
+                        BeginInvoke((System.Action)delegate { if (!closing) { clock.Restart(); state.Text = "연결 정지 중"; state.ForeColor = Color.FromArgb(166,63,20); } });
                     if (!done.WaitOne(4500)) { cancel.Set(); throw new InvalidOperationException("자동 복구를 위해 연결 제어 작업을 종료했습니다."); }
                     Process current; lock (gate) current = worker;
                     if (current != null && current.WaitForExit(1500) && current.ExitCode != 0)
